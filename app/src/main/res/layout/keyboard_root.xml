@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://android.com"
+    android:id="@+id/keyboardRootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#121417"
+    android:orientation="vertical">
+
+    <!-- Language Tabs Bar -->
+    <LinearLayout
+        android:id="@+id/languageHeaderBar"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp">
+
+        <TextView
+            android:id="@+id/tabAnywaa"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Anywaa"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tabEnglish"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="English"
+            android:textColor="#B0B8C1"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tabAmharic"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="አማርኛ"
+            android:textColor="#B0B8C1"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tabEmoji"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="😊"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <!-- Suggestions & Amharic Fidel Order Strip -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/anywaaSuggestionBar"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp" />
+
+            <LinearLayout
+                android:id="@+id/amharicOrderBar"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- Divider -->
+    <View
+        android:id="@+id/keyboardDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#262B33" />
+
+    <!-- Main Custom Keyboard View -->
+    <com.anywaa.keyboard.AnywaaKeyboardView
+        android:id="@+id/anywaaKeyboardView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- Emoji Picker Panel -->
+    <LinearLayout
+        android:id="@+id/emojiPanel"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/emojiCategoryBar"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/emojiGridContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="4dp" />
+        </ScrollView>
+
+        <LinearLayout
+            android:id="@+id/emojiBottomRow"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </LinearLayout>
+
+</LinearLayout> 
