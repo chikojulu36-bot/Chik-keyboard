@@ -16,8 +16,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.switchmaterial.SwitchMaterial
-import org.json.JSONArray
-import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,11 +37,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var txtDictionaryList: TextView
     private lateinit var btnExportJson: MaterialButton
 
-    private val prefs by lazy { getSharedPreferences("anywaa_keyboard_prefs", Context.MODE_PRIVATE) }
+    private lateinit var keyboardPrefs: KeyboardPrefs
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        keyboardPrefs = KeyboardPrefs(this)
 
         txtEnabledStatus = findViewById(R.id.txtEnabledStatus)
         txtSelectedStatus = findViewById(R.id.txtSelectedStatus)
@@ -63,8 +63,8 @@ class MainActivity : AppCompatActivity() {
         txtDictionaryList = findViewById(R.id.txtDictionaryList)
         btnExportJson = findViewById(R.id.btnExportJson)
 
-        setupListeners()
         loadSavedSettings()
+        setupListeners()
         refreshCustomWords()
     }
 
@@ -84,55 +84,50 @@ class MainActivity : AppCompatActivity() {
         }
 
         radioThemeGroup.setOnCheckedChangeListener { _, checkedId ->
-            val themeName = when (checkedId) {
-                R.id.radioThemeDark -> "DARK"
-                R.id.radioThemeLight -> "LIGHT"
-                else -> "DEFAULT_GREEN"
+            keyboardPrefs.theme = when (checkedId) {
+                R.id.radioThemeDark -> KeyboardPrefs.THEME_DARK
+                R.id.radioThemeLight -> KeyboardPrefs.THEME_CONTRAST
+                else -> KeyboardPrefs.THEME_GREEN
             }
-            prefs.edit().putString("keyboard_theme", themeName).apply()
         }
 
         seekFontSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val size = 14 + progress
                 txtFontSizeValue.text = "Key Label Size: ${size}sp"
-                prefs.edit().putInt("font_size", size).apply()
+                keyboardPrefs.keyFontSizeSp = size.toFloat()
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
         switchHaptic.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean("haptic_enabled", isChecked).apply()
+            keyboardPrefs.hapticEnabled = isChecked
         }
 
         radioHapticIntensity.setOnCheckedChangeListener { _, checkedId ->
-            val level = when (checkedId) {
-                R.id.radioHapticLight -> 1
-                R.id.radioHapticStrong -> 3
-                else -> 2
+            keyboardPrefs.hapticIntensity = when (checkedId) {
+                R.id.radioHapticLight -> KeyboardPrefs.HAPTIC_LIGHT
+                R.id.radioHapticStrong -> KeyboardPrefs.HAPTIC_STRONG
+                else -> KeyboardPrefs.HAPTIC_MEDIUM
             }
-            prefs.edit().putInt("haptic_intensity", level).apply()
         }
 
         switchClickSound.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean("sound_enabled", isChecked).apply()
+            keyboardPrefs.clickSoundEnabled = isChecked
         }
 
         switchAutoCaps.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean("auto_caps", isChecked).apply()
+            keyboardPrefs.autoCapsEnabled = isChecked
         }
 
         switchAutoCorrect.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean("auto_correct", isChecked).apply()
+            keyboardPrefs.autoCorrectEnabled = isChecked
         }
 
         btnAddDictionaryWord.setOnClickListener {
             val word = editNewDictionaryWord.text.toString().trim()
-            if (word.isNotEmpty()) {
-                val words = getSavedWords().toMutableSet()
-                words.add(word)
-                prefs.edit().putStringSet("custom_words", words).apply()
+            if (keyboardPrefs.addDictionaryWord(word)) {
                 editNewDictionaryWord.text.clear()
                 refreshCustomWords()
                 Toast.makeText(this, "Added: $word", Toast.LENGTH_SHORT).show()
@@ -140,9 +135,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnExportJson.setOnClickListener {
-            val json = JSONObject().apply {
-                put("words", JSONArray(getSavedWords().toList()))
-            }.toString(2)
+            val json = keyboardPrefs.exportToJsonString()
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("Anywaa Dictionary", json))
             Toast.makeText(this, "Dictionary JSON copied to clipboard", Toast.LENGTH_SHORT).show()
@@ -150,13 +143,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadSavedSettings() {
-        val fontSize = prefs.getInt("font_size", 18)
+        val fontSize = keyboardPrefs.keyFontSizeSp.toInt()
         seekFontSize.progress = (fontSize - 14).coerceIn(0, 12)
         txtFontSizeValue.text = "Key Label Size: ${fontSize}sp"
-        switchHaptic.isChecked = prefs.getBoolean("haptic_enabled", true)
-        switchClickSound.isChecked = prefs.getBoolean("sound_enabled", true)
-        switchAutoCaps.isChecked = prefs.getBoolean("auto_caps", true)
-        switchAutoCorrect.isChecked = prefs.getBoolean("auto_correct", true)
+        switchHaptic.isChecked = keyboardPrefs.hapticEnabled
+        switchClickSound.isChecked = keyboardPrefs.clickSoundEnabled
+        switchAutoCaps.isChecked = keyboardPrefs.autoCapsEnabled
+        switchAutoCorrect.isChecked = keyboardPrefs.autoCorrectEnabled
     }
 
     private fun updateKeyboardStatus() {
@@ -176,10 +169,8 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun getSavedWords(): Set<String> = prefs.getStringSet("custom_words", emptySet()) ?: emptySet()
-
     private fun refreshCustomWords() {
-        val words = getSavedWords().sorted()
+        val words = keyboardPrefs.getPersonalDictionary().sorted()
         txtStatsSummary.text = "Personal Dictionary (${words.size} words)"
         txtDictionaryList.text = if (words.isEmpty()) "No custom words added yet." else words.joinToString(", ")
     }
